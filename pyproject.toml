@@ -1,0 +1,74 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sam2plus"
+version = "0.0.0"
+description = "SAM2 segmentation core: subpatching for large images, mask postprocessing, typed requests and results"
+readme = "README.md"
+# 3.11: the Label Studio backend's image (pytorch/pytorch:2.5.1) runs 3.11
+requires-python = ">=3.11"
+# No torch here: `sam2plus.schemas` must import in torch-free environments
+# (e.g. the ichthyoflow orchestrator building requests).
+dependencies = [
+    "pydantic>=2,<3",
+    "numpy>=1.24",
+    "pillow>=9.4",
+    "opencv-python-headless>=4.7",
+]
+
+[project.optional-dependencies]
+# the model: imported lazily by sam2plus' segmenter
+model = [
+    "torch>=2.5.1",
+    "torchvision>=0.20.1",
+    "sam-2",  # SAM2's distribution name; imported as `sam2`
+]
+
+[dependency-groups]
+dev = ["pytest>=9,<10"]
+
+[tool.uv.sources]
+# not on PyPI. Pinned: the [[tool.uv.dependency-metadata]] below is copied from
+# this commit's setup.py, so bump both together.
+sam-2 = { git = "https://github.com/facebookresearch/sam2.git", rev = "2b90b9f5ceec907a1c18123530e92e794ad901a4" }
+# CUDA builds only from PyTorch's index (cu128 runs on the 595 driver / CUDA 13.2)
+torch = { index = "pytorch-cu128" }
+torchvision = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true  # used only by packages that name it above
+
+# SAM2's build imports torch: build it against the same torch the venv gets,
+# and skip its optional CUDA extension (mask post-processing only).
+# match-runtime needs SAM2's metadata without running setup.py, hence the
+# static copy of its setup.py requirements here.
+[tool.uv.extra-build-dependencies]
+sam-2 = [{ requirement = "torch", match-runtime = true }]
+
+[tool.uv.extra-build-variables]
+sam-2 = { SAM2_BUILD_CUDA = "0" }
+
+[[tool.uv.dependency-metadata]]
+name = "sam-2"
+version = "1.0"
+requires-python = ">=3.10.0"
+requires-dist = [
+    "torch>=2.5.1",
+    "torchvision>=0.20.1",
+    "numpy>=1.24.4",
+    "tqdm>=4.66.1",
+    "hydra-core>=1.3.2",
+    "iopath>=0.1.10",
+    "pillow>=9.4.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
