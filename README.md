@@ -2,10 +2,10 @@
 
 SAM2 segmentation core, shared by two consumers that each translate to it:
 
-- [`MLBACKENDS/labelstudio-mlbackend-sam2plus`](../MLBACKENDS/labelstudio-mlbackend-sam2plus):
-  Label Studio tasks and `extra_params` in, LS results out (to be refactored onto this later)
-- [`ichthyoflow-roiseg-sam2plus`](../ichthyoflow-roiseg-sam2plus): ichthyoflow
-  segmentation requests in, mask geometry out
+- the Label Studio SAM2 backend: Label Studio tasks and `extra_params` in, LS
+  results out (to be refactored onto this later)
+- ichthyoflow's ROI segmentation flow (`ichthyoflow[sam2plus]`): segmentation
+  requests in, mask geometry out
 
 Scaffold only: the code is to be extracted from the Label Studio backend's
 `src/app/` (`seg_cropper.py`, `postprocess.py`, the resize helpers and the core
@@ -25,6 +25,16 @@ of `SAM2Plus._sam_predict` in `model.py`, and the options in `schemas.py`).
    debug images are optional.
 5. **torch is optional**: `sam2plus.schemas` imports without it; the model
    needs the `[model]` extra (torch, torchvision, SAM2).
+
+## Associated repos
+
+- [ichthyoflow](https://github.com/WHOIGit/ichthyoflow): Prefect pipeline; its
+  `[sam2plus]` extra uses this library for ROI segmentation
+- [labelstudio-mlbackend-sam2plus](https://github.com/sbatchelder/labelstudio-mlbackend-sam2plus):
+  the Label Studio backend this code is extracted from
+- [ichthyoflow-deploy](https://github.com/WHOIGit/ichthyoflow-deploy): pins a
+  sam2plus commit for each ichthyoflow release
+- [facebookresearch/sam2](https://github.com/facebookresearch/sam2): upstream SAM2
 
 ## Setup
 
