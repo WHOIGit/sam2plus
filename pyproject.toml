@@ -13,6 +13,7 @@ requires-python = ">=3.11"
 # (e.g. the ichthyoflow orchestrator building requests).
 dependencies = [
     "pydantic>=2,<3",
+    "rfc8785>=0.1.4",
     "numpy>=1.24",
     "pillow>=9.4",
     "opencv-python-headless>=4.7",
@@ -72,3 +73,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+markers = [
+    "model: tests requiring CUDA and a real SAM2 checkpoint (set SAM2_TEST_CHECKPOINT)",
+]
