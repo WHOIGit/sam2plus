@@ -59,6 +59,37 @@ were made.
 - **WHEN** a request omits the postprocess options
 - **THEN** the result's resolved options contain `mask_size_threshold`, `fill_holes`, `margin` and `margin_mode` with their default values
 
+### Requirement: Equivalent options resolve to one canonical form
+
+Options SHALL be resolved to one canonical form: defaults filled,
+`margin_mode` always present, `patch_size` as `[width, height]`,
+`fullframe_resize` as either a scale or a `[width, height]` size, and
+`padding_fill` as an RGB triple. Options that mean the same thing SHALL
+resolve identically, so a consumer that hashes resolved options gets one value
+for them. sam2plus SHALL NOT compute a parameter hash itself.
+
+#### Scenario: Integer patch size equals its pair
+- **WHEN** one request sets `patch_size = 1024` and another `patch_size = [1024, 1024]`
+- **THEN** their resolved options are equal
+
+#### Scenario: Omitted default equals explicit default
+- **WHEN** one request omits `margin` and another sets `margin = 0, margin_mode = "pixels"`
+- **THEN** their resolved options are equal
+
+### Requirement: Numeric type never carries meaning
+
+No option SHALL change meaning between an integer and a float of the same
+value (canonical JSON writes `5.0` as `5`); units SHALL be stated by an
+explicit mode field instead. NaN and infinite values SHALL be rejected.
+
+#### Scenario: Integer and float margins are equal
+- **WHEN** one request has `margin = 0` and another `margin = 0.0`, both in `mask_area_fraction` mode
+- **THEN** their resolved options serialize to the same canonical JSON
+
+#### Scenario: Non-finite values are rejected
+- **WHEN** an option is NaN or infinite
+- **THEN** validation fails
+
 ### Requirement: Each prompt yields one outcome
 
 The result SHALL contain exactly one outcome per prompt, in request order, each
@@ -90,8 +121,7 @@ full-size arrays.
 
 A result SHALL record the sam2plus version, the SAM2 source commit (or null when
 it cannot be determined from the installed package), the model config name, the
-checkpoint filename and its SHA-256, the device used, and the parameter hash of
-its resolved options.
+checkpoint filename and its SHA-256, and the device used.
 
 #### Scenario: Provenance identifies the model file
 - **WHEN** a result was produced with checkpoint `sam2.1_hiera_large.pt`

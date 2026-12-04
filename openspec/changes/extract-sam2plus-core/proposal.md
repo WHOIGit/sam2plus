@@ -22,8 +22,9 @@ used through the LS backend.
   backend's `dilate` replaced by `margin` plus an explicit `margin_mode`
   (`pixels`, `mask_area_fraction`, `box_area_fraction`) whose fractions mean
   fractional area growth.
-- A parameter hash over the fully resolved options (RFC 8785 canonical JSON),
-  so consumers can derive a recipe reference.
+- Fully resolved options in one canonical form in every result, so consumers
+  can derive a parameter hash or recipe reference themselves (sam2plus does not
+  hash).
 - A `Segmenter` runtime built from an explicit model config and checkpoint, with
   no file I/O and no global state; SAM2 runs with `multimask_output=False`.
 - torch and SAM2 behind the `[model]` extra; everything else imports without
@@ -41,8 +42,6 @@ used through the LS backend.
   downscaling, and how masks map back to fullframe coordinates.
 - `mask-postprocessing`: component filtering, hole filling and margins
   (modes, formulas, rounding, clipping) applied to each mask.
-- `parameter-hashing`: the canonical, order- and type-stable hash of resolved
-  options that identifies an inference configuration.
 - `segmenter-runtime`: model loading from explicit inputs, batch execution,
   device selection, optional debug hook, and the torch-optional import boundary.
 
@@ -52,9 +51,9 @@ None (new repository).
 
 ## Impact
 
-- New package `src/sam2plus/` with `schemas`, `options`, `hashing`, `cropper`,
+- New package `src/sam2plus/` with `schemas`, `options`, `cropper`,
   `postprocess` (torch-free) and `segmenter` (needs `[model]`).
-- Dependencies: base pydantic, numpy, pillow, opencv-python-headless, rfc8785;
+- Dependencies: base pydantic, numpy, pillow, opencv-python-headless;
   `[model]` adds torch, torchvision and `sam-2` (pinned commit and uv settings
   already in `pyproject.toml`).
 - Consumers: `ichthyoflow[sam2plus]` (segmentation worker flow) now; the Label

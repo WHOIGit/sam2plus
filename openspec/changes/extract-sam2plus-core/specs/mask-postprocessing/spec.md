@@ -23,9 +23,9 @@ The result SHALL then be clipped to the image and cropped tight.
 
 ### Requirement: Small components can be dropped
 
-`mask_size_threshold` SHALL keep only connected components (8-connected) whose
-area is at least that fraction of the largest component's area. 0 SHALL keep
-every component and 1 SHALL keep only the largest. Negative values SHALL be
+`mask_size_threshold` (default 0) SHALL keep only connected components
+(8-connected) whose area is at least that fraction of the largest component's
+area. 0 SHALL keep every component and 1 SHALL keep only the largest. Negative values SHALL be
 rejected.
 
 #### Scenario: Keep only the largest

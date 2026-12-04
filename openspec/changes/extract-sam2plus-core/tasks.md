@@ -3,7 +3,7 @@
 ## 1. Package setup
 
 - [ ] 1.1 Add `rfc8785` to the base dependencies in `pyproject.toml`, re-run `uv lock`, and verify `uv lock --check` passes
-- [ ] 1.2 Create the module skeleton (`schemas`, `options`, `hashing`, `cropper`, `postprocess`, `segmenter`) and add a test that imports every module except `segmenter` in a subprocess with torch and `sam2` blocked; verify it passes
+- [ ] 1.2 Create the module skeleton (`schemas`, `options`, `cropper`, `postprocess`, `segmenter`) and add a test that imports every module except `segmenter` in a subprocess with torch and `sam2` blocked; verify it passes
 
 ## 2. Contracts and options
 
@@ -11,9 +11,9 @@
 - [ ] 2.2 Implement prompt, request, outcome (`ok`/`empty`/`failed`) and result models with provenance and the bitmap+origin mask (tightness checked); verify with tests for the prompt, batch, outcome and tight-mask scenarios
 - [ ] 2.3 Document the request/result contract and option reference in `README.md`; verify the README examples validate in a doctest or test
 
-## 3. Parameter hashing
+## 3. Canonical options
 
-- [ ] 3.1 Implement the JCS/SHA-256 parameter hash with the versioned hash source; verify with tests for every parameter-hashing scenario (reordered keys, int vs pair patch size, omitted vs explicit defaults, int vs float margins, NaN rejection, option change changes hash) plus one golden hash value
+- [ ] 3.1 Implement option resolution to the canonical form; verify with tests for int vs pair patch size, omitted vs explicit defaults, int vs float margins serializing to the same canonical JSON, and NaN rejection
 
 ## 4. Subpatching
 

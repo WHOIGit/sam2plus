@@ -9,13 +9,13 @@ hidden state or file output, and a core that works without torch installed.
 
 ### Requirement: Contracts and preprocessing work without torch
 
-Request and result schemas, option resolution, parameter hashing, subpatching
+Request and result schemas, option resolution, subpatching
 and postprocessing SHALL be importable and usable without torch or SAM2
 installed. Running SAM2 SHALL require the `[model]` extra; using it without the
 extra SHALL fail with a message naming that extra.
 
 #### Scenario: Torch-free consumer
-- **WHEN** a process without torch builds and validates a request and computes its parameter hash
+- **WHEN** a process without torch builds and validates a request and resolves its options
 - **THEN** it succeeds
 
 #### Scenario: Model without the extra

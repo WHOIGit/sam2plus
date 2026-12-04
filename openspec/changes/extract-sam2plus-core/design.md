@@ -25,7 +25,7 @@ dependency metadata and the torch build settings are already in
 **Goals:**
 - A consumer-neutral core both ichthyoflow and (later) the LS backend can use.
 - Results that fully describe how each mask was made.
-- A torch-free import surface for request building, validation and hashing.
+- A torch-free import surface for request building and validation.
 
 **Non-Goals:**
 - Label Studio result formats, brush RLE, `return_format` handling or the
@@ -39,9 +39,9 @@ dependency metadata and the torch build settings are already in
 
 ### Module layout and the torch boundary
 
-`sam2plus.schemas`, `sam2plus.options`, `sam2plus.hashing`,
-`sam2plus.cropper`, `sam2plus.postprocess` import only pydantic, numpy, pillow,
-opencv-python-headless and rfc8785. `sam2plus.segmenter` imports torch and
+`sam2plus.schemas`, `sam2plus.options`,
+`sam2plus.cropper`, `sam2plus.postprocess` import only pydantic, numpy, pillow and
+opencv-python-headless. `sam2plus.segmenter` imports torch and
 `sam2` lazily inside the constructor and raises an `ImportError` naming
 `sam2plus[model]` when they are absent. A test imports every torch-free module
 in a subprocess with torch blocked from import.
@@ -56,7 +56,7 @@ The ~330-line `schemas.py` parser becomes frozen Pydantic v2 models with
 `extra="forbid"` and `allow_inf_nan=False`. Union-typed inputs (`patch_size` as
 int or pair, `fullframe_resize` as float/int/pair, `padding_fill` as name or
 RGB) are accepted on input and normalized by validators to one canonical form,
-so resolved options and hashes never depend on spelling. Strict numeric types
+so resolved options never depend on spelling. Strict numeric types
 are used where the LS parser rejected bools (`StrictInt`, `StrictFloat`
 unions), keeping its "bool is not a number" behaviour.
 
@@ -94,13 +94,13 @@ mask is dilated with an elliptical structuring element of size `2r+1`, as
 `round` (banker's rounding). `box_area_fraction` uses the mask's tight box after
 filtering and hole filling.
 
-### Parameter hash
+### No parameter hash here
 
-`hash_source = {"format": "sam2plus-params/1", "options": <resolved options as
-JSON>}` serialized by `rfc8785.dumps`, hashed with SHA-256. Versions (sam2plus,
-SAM2 commit) and model identity (config name, checkpoint SHA-256) are recorded
-in provenance, not hashed here, so a consumer combines them with this hash as
-its recipe requires.
+sam2plus does not hash its options. It returns the resolved options in one
+canonical form, plus versions (sam2plus, SAM2 commit) and model identity
+(config name, checkpoint SHA-256) in provenance. A consumer that needs a
+parameter hash or recipe identity computes it from those, the same way for
+every producer (ichthyoflow does this for sati and sam2plus alike).
 
 ### Provenance sources
 
