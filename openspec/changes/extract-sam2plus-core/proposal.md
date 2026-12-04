@@ -20,8 +20,8 @@ used through the LS backend.
   fullframe, and mapping masks back to fullframe coordinates.
 - Mask postprocessing extracted (component filter, hole filling) with the LS
   backend's `dilate` replaced by `margin` plus an explicit `margin_mode`
-  (`pixels`, `mask_area_fraction`, `box_area_fraction`) whose fractions mean
-  fractional area growth.
+  (`pixels`, `mask_hwavg_fraction`, `box_hwavg_fraction`) whose fraction `f`
+  gives a per-side pixel offset `f * (w + h) / 4`.
 - Fully resolved options in one canonical form in every result, so consumers
   can derive a parameter hash or recipe reference themselves (sam2plus does not
   hash).

@@ -62,8 +62,9 @@ unions), keeping its "bool is not a number" behaviour.
 
 `margin` + `margin_mode` replace `dilate`. The LS backend's convention (float
 means fraction of equivalent radius, int means pixels) is not carried over; its
-future adapter translates `dilate=0.05` to the nearest area-growth fraction
-(`(1+0.05)^2 - 1 ≈ 0.1025`, `mask_area_fraction`).
+future adapter translates `dilate=0.05` to `margin = 0.1` with
+`margin_mode = "mask_hwavg_fraction"` (on a disc of diameter `d`, `0.05 * (d/2)`
+equals `0.1 * (d + d) / 4`).
 
 ### Masks as tight bitmap plus origin
 
@@ -91,8 +92,9 @@ consumer.
 Radius in pixels comes from the mode (see the mask-postprocessing spec); the
 mask is dilated with an elliptical structuring element of size `2r+1`, as
 `dilate_mask` does now. Half-up rounding is `floor(x + 0.5)`, not Python's
-`round` (banker's rounding). `box_area_fraction` uses the mask's tight box after
-filtering and hole filling.
+`round` (banker's rounding). `mask_hwavg_fraction` uses the mask's tight box
+after filtering and hole filling; `box_hwavg_fraction` uses the prompt's box
+when given (or the mask's tight box for point-only prompts).
 
 ### No parameter hash here
 

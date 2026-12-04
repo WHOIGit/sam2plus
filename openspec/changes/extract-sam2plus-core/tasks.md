@@ -23,7 +23,7 @@
 ## 5. Postprocessing
 
 - [ ] 5.1 Port `filter_components` and `fill_holes`; verify the component-threshold and ring-to-disc scenarios
-- [ ] 5.2 Implement margin radius resolution (pixels, mask_area_fraction, box_area_fraction; half-up rounding) and elliptical dilation, plus clipping and tight cropping; verify the disc agreement, rounding, zero-margin, integer-pixels and clipping scenarios
+- [ ] 5.2 Implement margin radius resolution (`pixels`, `mask_hwavg_fraction`, `box_hwavg_fraction`; `f * (w + h) / 4`, half-up rounding) and elliptical dilation, plus clipping and tight cropping; verify the tight-box, prompt-box, rounding, zero-margin, integer-pixels and clipping scenarios
 - [ ] 5.3 Keep `mask_to_polygons` / `mask_to_rectangles` as optional utilities with their existing tests ported; verify those tests pass
 
 ## 6. Segmenter runtime

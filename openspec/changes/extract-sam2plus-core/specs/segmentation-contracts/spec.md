@@ -83,7 +83,7 @@ value (canonical JSON writes `5.0` as `5`); units SHALL be stated by an
 explicit mode field instead. NaN and infinite values SHALL be rejected.
 
 #### Scenario: Integer and float margins are equal
-- **WHEN** one request has `margin = 0` and another `margin = 0.0`, both in `mask_area_fraction` mode
+- **WHEN** one request has `margin = 0` and another `margin = 0.0`, both in `mask_hwavg_fraction` mode
 - **THEN** their resolved options serialize to the same canonical JSON
 
 #### Scenario: Non-finite values are rejected

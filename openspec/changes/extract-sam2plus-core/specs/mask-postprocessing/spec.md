@@ -49,8 +49,9 @@ component SHALL be filled.
 
 `margin` (default 0) SHALL grow a mask outward on all sides by a radius set by
 `margin_mode` (default `pixels`). `pixels` takes a non-negative integer radius.
-`mask_area_fraction` and `box_area_fraction` take a non-negative fraction `f`
-meaning fractional area growth. A margin of 0 SHALL leave the mask unchanged.
+`mask_hwavg_fraction` and `box_hwavg_fraction` take a non-negative fraction `f`
+producing a per-side pixel offset `f * (w + h) / 4`. A margin of 0 SHALL leave
+the mask unchanged.
 
 #### Scenario: Pixels must be an integer
 - **WHEN** `margin_mode = "pixels"` and `margin = 2.5`
@@ -60,19 +61,24 @@ meaning fractional area growth. A margin of 0 SHALL leave the mask unchanged.
 - **WHEN** `margin = 0` in any mode
 - **THEN** the mask is unchanged by the margin step
 
-### Requirement: Fractional margins use the area-growth formulas
+### Requirement: Fractional margins use the hw-average offset formula
 
-For `mask_area_fraction` the radius SHALL be `sqrt(A/pi) * (sqrt(1+f) - 1)`
-with `A` the mask's area in pixels. For `box_area_fraction` it SHALL be
-`((w+h)/2) * (sqrt(1+f) - 1) / 2` with `w`, `h` the mask's tight box. Both give
-the same radius for a disc.
+For `mask_hwavg_fraction`, the radius SHALL be `f * (w_m + h_m) / 4` where
+`w_m`, `h_m` are the mask's tight box width and height after filtering and hole
+filling. For `box_hwavg_fraction`, the radius SHALL be `f * (w + h) / 4` using
+the prompt box's `w`, `h` (falling back to the mask's tight box for point-only
+prompts).
 
-#### Scenario: Mask mode on a disc
-- **WHEN** a disc of equivalent radius 100 px gets `margin = 0.21` with `mask_area_fraction`
+#### Scenario: Mask mode on a 100×60 tight box
+- **WHEN** a mask with a 100×60 tight box gets `margin = 0.1` with `mask_hwavg_fraction`
+- **THEN** the radius is 4 px
+
+#### Scenario: Mask mode on a 200×200 tight box
+- **WHEN** a mask with a 200×200 tight box gets `margin = 0.1` with `mask_hwavg_fraction`
 - **THEN** the radius is 10 px
 
-#### Scenario: Box mode agrees on a disc
-- **WHEN** a disc with a 200×200 tight box gets `margin = 0.21` with `box_area_fraction`
+#### Scenario: Box mode uses the prompt box
+- **WHEN** a prompt box of 200×200 gets `margin = 0.1` with `box_hwavg_fraction`
 - **THEN** the radius is 10 px
 
 ### Requirement: Fractional radii round half-up and are recorded
@@ -85,5 +91,5 @@ outcome SHALL record `margin`, `margin_mode` and the resolved radius in pixels.
 - **THEN** a 3 px radius is applied and recorded
 
 #### Scenario: Resolved radius is visible
-- **WHEN** an outcome used `margin = 0.21` with `mask_area_fraction`
-- **THEN** it records `margin = 0.21`, `margin_mode = "mask_area_fraction"` and the radius in pixels that was applied
+- **WHEN** an outcome used `margin = 0.1` with `mask_hwavg_fraction`
+- **THEN** it records `margin = 0.1`, `margin_mode = "mask_hwavg_fraction"` and the radius in pixels that was applied
