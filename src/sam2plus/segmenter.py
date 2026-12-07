@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.metadata
 import json
+import os
+import subprocess
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -65,11 +67,34 @@ def compute_file_sha256(path: str | Path) -> str:
     return h.hexdigest()
 
 
+def _git_short_commit(repo_dir: Path) -> str | None:
+    if not (repo_dir / ".git").exists():
+        return None
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(repo_dir), "rev-parse", "--short=12", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+            timeout=2,
+        ).strip()
+    except Exception:
+        return None
+    return out or None
+
+
 def detect_sam2plus_version() -> str:
     try:
-        return importlib.metadata.version("sam2plus")
+        base = importlib.metadata.version("sam2plus")
     except importlib.metadata.PackageNotFoundError:
-        return "0.0.0"
+        base = "0.0.0"
+    if "+" in base:
+        return base
+    commit = (os.environ.get("SAM2PLUS_COMMIT") or "").strip()
+    if not commit:
+        commit = _git_short_commit(Path(__file__).resolve().parents[2]) or ""
+    if commit:
+        return f"{base}+g{commit[:12]}"
+    return base
 
 
 def detect_sam2_commit() -> str | None:
